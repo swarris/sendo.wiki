@@ -18,8 +18,8 @@ RETURN p
 
 ## KEGG Example
 
-Get all elements in pathway _ec00300_ and show relationships _produces, usedby, ECrel,reaction_.
-```CYPHER
+Get all elements in pathway _ec00300_ and show relationships _produces, usedby, ECrel,reaction_:
+```SQL
 MATCH 
 path=(n:pathway{name:'path:ec00300'}) <-[:in]-(a) WITH a,n 
 OPTIONAL MATCH 
@@ -29,12 +29,74 @@ RETURN p,n
 ```
 
 ## GO+KEGG
-match p = (e:enzyme)-[:crossConnect]-(:GOTerm) where (e)-[:in]-(:pathway{name:'path:ec00300'}) with p,e optional match q =(e)-[]-(e2:enzyme) where (e2)-[:in]-(:pathway{name:'path:ec00300'}) return q,p
 
-MATCH (n:pathway{name:'path:ec00062'}) <-[:in]-(a) where a.group <> 'unclassified' with a,n match p=(a)-[:usedby|produces]-(b)  where (b)-[:in]->(n) with n,p,a optional match go=(a)-[:crossConnect]->() return n, a,p, go
-Production missing
-match(p:pathway{name:'path:ec00630'})<-[:in]-(e:enzyme) where e.group = 'noChytObl' with e optional match prod = (c1)-[:usedby]->(e)-[:produces]-(c2) return prod, e
+Show links between enzymes from pathway _ec00300_ and GO terms:
+```SQL
+MATCH
+p = (e:enzyme)-[:crossConnect]-(:GOTerm) 
+WHERE (e)-[:in]-(:pathway{name:'path:ec00300'}) 
+WITH p,e 
+OPTIONAL MATCH
+q =(e)-[]-(e2:enzyme) 
+WHERE (e2)-[:in]-(:pathway{name:'path:ec00300'}) 
+RETURN q,p
+```
 
-match(p:pathway{name:'path:ec00630'})<-[:in]-(e:enzyme) where e.group = 'noChytObl' with e optional match prod = (c1)-[:usedby]->(e)-[:produces]-(c2), optional match go=(g)<-[:crossConnect]-(e) return go, prod, e
+Show only enzymes in pathway _ec00062_ which where found in Interproscan and give related compounds and GO terms
+```SQL
+MATCH 
+(n:pathway{name:'path:ec00062'}) <-[:in]-(a) 
+WHERE a.group <> 'unclassified' 
+WITH a,n 
+MATCH 
+p=(a)-[:usedby|produces]-(b)  
+WHERE (b)-[:in]->(n) 
+WITH n,p,a 
+OPTIONAL MATCH 
+go=(a)-[:crossConnect]->() 
+RETURN n, a,p, go
+```
 
-match(p:pathway{name:'path:ec00630'})<-[:in]-(e:enzyme) where e.group = 'noChytObl' with e optional match prod = (c1)-[:usedby]->(e)-[:produces]-(c2) optional match go=(g)<-[:crossConnect]-(e) with prod, go,g optional match fullGo=(headNode)<-[:ISA*]-(g) where headNode.name = 'biological_process' or headNode.name = 'cellular_component' or headNode.name = 'molecular_function'  return go, prod, fullGo
+
+## Production missing in 'ChytObl' 
+
+Only KEGG data:
+```SQL
+MATCH 
+(p:pathway{name:'path:ec00630'})<-[:in]-(e:enzyme) 
+WHERE e.group = 'noChytObl' 
+WITH e 
+OPTIONAL MATCH 
+prod = (c1)-[:usedby]->(e)-[:produces]-(c2) 
+RETURN prod, e
+```
+
+KEGG and GO terms:
+```SQL
+MATCH
+(p:pathway{name:'path:ec00630'})<-[:in]-(e:enzyme) 
+WHERE e.group = 'noChytObl' 
+WITH e 
+OPTIONAL MATCH 
+prod = (c1)-[:usedby]->(e)-[:produces]-(c2), 
+OPTIONAL MATCH 
+go=(g)<-[:crossConnect]-(e) 
+RETURN go, prod, e
+```
+
+With KEGG and GO terms, tracing back to the top-level GO terms:
+```SQL
+MATCH
+(p:pathway{name:'path:ec00630'})<-[:in]-(e:enzyme) 
+WHERE e.group = 'noChytObl' 
+WITH e 
+OPTIONAL MATCH 
+prod = (c1)-[:usedby]->(e)-[:produces]-(c2) 
+OPTIONAL MATCH 
+go=(g)<-[:crossConnect]-(e) 
+WITH prod, go,g 
+OPTIONAL MATCH 
+fullGo=(headNode)<-[:ISA*]-(g) 
+WHERE headNode.name = 'biological process' or headNode.name = 'cellular component' or headNode.name = 'molecular function'  
+RETURN go, prod, fullGo
+```

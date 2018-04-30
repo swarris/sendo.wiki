@@ -16,11 +16,19 @@ p = (n:GOTerm {name:'biological process'})<-[:ISA*]-(m:GOTerm {id:'GO:0032940'} 
 RETURN p
 ```
 
-KEGG Example
+## KEGG Example
 
-MATCH path=(n:pathway{name:'path:ec00300'}) <-[:in]-(a) with a,n optional match p=(a)-[r:produces|usedby|ECrel|reaction]-(b) where (b)-[:in]->(n) return p,n
+Get all elements in pathway _ec00300_ and show relationships _produces, usedby, ECrel,reaction_.
+```CYPHER
+MATCH 
+path=(n:pathway{name:'path:ec00300'}) <-[:in]-(a) WITH a,n 
+OPTIONAL MATCH 
+p=(a)-[r:produces|usedby|ECrel|reaction]-(b)
+WHERE (b)-[:in]->(n) 
+RETURN p,n
+```
 
-GO+KEGG
+## GO+KEGG
 match p = (e:enzyme)-[:crossConnect]-(:GOTerm) where (e)-[:in]-(:pathway{name:'path:ec00300'}) with p,e optional match q =(e)-[]-(e2:enzyme) where (e2)-[:in]-(:pathway{name:'path:ec00300'}) return q,p
 
 MATCH (n:pathway{name:'path:ec00062'}) <-[:in]-(a) where a.group <> 'unclassified' with a,n match p=(a)-[:usedby|produces]-(b)  where (b)-[:in]->(n) with n,p,a optional match go=(a)-[:crossConnect]->() return n, a,p, go

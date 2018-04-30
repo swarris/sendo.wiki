@@ -2,14 +2,18 @@
 
 ## GO example
 
-Get path from top-level _biological process_ to GO term 0032940 and only subsequent level:
+Get path from top-level _biological process_ to GO term 0032940 and *only single subsequent* level:
 ```SQL
-match p = (n:GOTerm {name:'biological process'})<-[:ISA*]-(m:GOTerm {id:'GO:0032940'} )<-[:ISA]-(o) return p
+MATCH 
+p = (n:GOTerm {name:'biological process'})<-[:ISA*]-(m:GOTerm {id:'GO:0032940'} )<-[:ISA]-(o) 
+RETURN p
 ```
 
-Get path from top-level _biological process_ to GO term 0032940 and all subsequent levels:
+Get path from top-level _biological process_ to GO term 0032940 and *all subsequent* levels:
 ```SQL
-match p = (n:GOTerm {name:'biological process'})<-[:ISA*]-(m:GOTerm {id:'GO:0032940'} )<-[:ISA*]-(o) return p
+MATCH 
+p = (n:GOTerm {name:'biological process'})<-[:ISA*]-(m:GOTerm {id:'GO:0032940'} )<-[:ISA*]-(o) 
+RETURN p
 ```
 
 KEGG Example
